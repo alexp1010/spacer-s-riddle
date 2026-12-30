@@ -1,0 +1,69 @@
+:root {
+    --space-bg: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+    --ui-text: #E0E0E0;
+    --ui-accent: #00FFCC;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: var(--space-bg);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+}
+
+.game-container {
+    position: relative;
+    width: 1092px;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+}
+
+.canvas-wrapper {
+    position: relative;
+    width: 1092px;
+    height: 614px;
+}
+
+canvas#background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1092px;
+    height: 614px;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+/* Keep the native canvas size by default; scale only when the viewport is too narrow. */
+@media (max-width: 1092px) {
+    .game-container,
+    .canvas-wrapper {
+        width: 100vw;
+    }
+
+    canvas#background {
+        width: 100vw;
+        height: 56.227vw;
+    }
+
+    .canvas-wrapper {
+        height: 56.227vw;
+    }
+}
+
+.ui-overlay {
+    pointer-events: none;
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: var(--ui-text);
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}

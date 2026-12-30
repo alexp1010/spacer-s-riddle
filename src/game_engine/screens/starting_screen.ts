@@ -1,228 +1,113 @@
 import { Game } from "../game";
+import { Button } from "../menu/button";
 
 export class StartingScreen {
+    private startButton: Button;
+    private settingsButton: Button;
+    private credentialsButton: Button;
+    private soundButton: Button;
+    private hoveredCommand: string | null = null;
 
-    private game: Game;
-
-    private startCommandWidth: number;
-    private startCommandHeight: number;
-    private startCommandPositionX: number;
-    private startCommandPositionY: number;
-    private settingsCommandWidth: number;
-    private settingsCommandHeight: number;
-    private settingsCommandPositionX: number;
-    private settingsCommandPositionY: number;
-    private credentialsCommandWidth: number;
-    private credentialsCommandHeight: number;
-    private credentialsCommandPositionX: number;
-    private credentialsCommandPositionY: number;
-    private soundOnCommandWidth: number;
-    private soundOnCommandHeight: number;
-    private soundOnCommandPositionX: number;
-    private soundOnCommandPositionY: number;
-
-    private isStartingScreenHighlightingOn: boolean;
-
-    constructor(game: Game) {
-        this.game = game;
-        
-        this.startCommandWidth = 80;
-        this.startCommandHeight = 30;
-        this.startCommandPositionX = this.game.canvas.width / 2;
-        this.startCommandPositionY = 230;
-
-        this.settingsCommandWidth = 120;
-        this.settingsCommandHeight = 30;
-        this.settingsCommandPositionX = this.game.canvas.width / 2;
-        this.settingsCommandPositionY = 230 + 50;
-
-        this.credentialsCommandWidth = 160;
-        this.credentialsCommandHeight = 30;
-        this.credentialsCommandPositionX = this.game.canvas.width / 2;
-        this.credentialsCommandPositionY = 230 + 50 + 50;
-
-        this.soundOnCommandWidth = 190;
-        this.soundOnCommandHeight = 30;
-        this.soundOnCommandPositionX = this.game.canvas.width / 2;
-        this.soundOnCommandPositionY = 230 + 50 + 50 + 50;
-
-        this.isStartingScreenHighlightingOn = false;
+    constructor(private game: Game) {
+        const centerX = this.game.canvas.width / 2;
+        this.startButton = new Button(centerX, 195, "Start");
+        this.settingsButton = new Button(centerX, 245, "Settings");
+        this.credentialsButton = new Button(centerX, 295, "Credentials");
+        this.soundButton = new Button(centerX, 345, "Sound On/Off");
     }
 
     public showScreen(): void {
-        this.game.ctx.drawImage(this.game.startingScreenImage, 0, 0);
+        this.drawBackground();
 
-        this.game.ctx.fillStyle = "#000000";
-        this.game.ctx.font = "30px Arial";
-        this.game.ctx.textBaseline = "bottom";
-        // this.game.ctx.beginPath();
-        // this.game.ctx.moveTo(0, this.startCommandPositionY + 0.5);
-        // this.game.ctx.lineTo(550, this.startCommandPositionY + 0.5);
-        // this.game.ctx.stroke();
-        this.game.ctx.fillText(
-            "Start",
-            this.startCommandPositionX - this.startCommandWidth / 2,
-            this.startCommandPositionY);
-        this.game.ctx.fillText(
-            "Settings",
-            this.settingsCommandPositionX - this.settingsCommandWidth / 2,
-            this.settingsCommandPositionY);
-        this.game.ctx.fillText(
-            "Credentials",
-            this.credentialsCommandPositionX - this.credentialsCommandWidth / 2,
-            this.credentialsCommandPositionY);
-        this.game.ctx.fillText(
-            "Sound On/Off",
-            this.soundOnCommandPositionX - this.soundOnCommandWidth / 2,
-            this.soundOnCommandPositionY);
+        this.game.ctx.fillStyle = "#ffffff";
+        this.game.ctx.textBaseline = "alphabetic";
+        this.startButton.renderLabel(this.game.ctx, 0, 0);
+        this.settingsButton.renderLabel(this.game.ctx, 0, 0);
+        this.credentialsButton.renderLabel(this.game.ctx, 0, 0);
+        this.soundButton.renderLabel(this.game.ctx, 0, 0);
+
+        if (this.hoveredCommand) {
+            this.getButton(this.hoveredCommand).renderFrame(this.game.ctx, 0, 0, "white");
+        }
     }
 
-    handleMouseClickEvents(canvasMouseX: number, canvasMouseY: number) {
-        var mouseX = canvasMouseX;
-        var mouseY = canvasMouseY;
+    private drawBackground(): void {
+        const image = this.game.startingScreenImage;
+        const canvasWidth = this.game.canvas.width;
+        const canvasHeight = this.game.canvas.height;
+        const imageWidth = image.naturalWidth || image.width;
+        const imageHeight = image.naturalHeight || image.height;
 
-        console.log("starting screen events...");
-        console.log("x: ", canvasMouseX);
-        console.log("y: ", canvasMouseY);
+        if (!imageWidth || !imageHeight) {
+            return;
+        }
 
-        if (
-            this.game.isStartingScreenShown &&
-            this.isMouseOverStartCommand(mouseX, mouseY)
-        ) {
-            console.log("start...");
+        const canvasRatio = canvasWidth / canvasHeight;
+        const imageRatio = imageWidth / imageHeight;
+
+        if (imageRatio > canvasRatio) {
+            const sourceWidth = imageHeight * canvasRatio;
+            const sourceX = (imageWidth - sourceWidth) / 2;
+            this.game.ctx.drawImage(
+                image,
+                sourceX, 0, sourceWidth, imageHeight,
+                0, 0, canvasWidth, canvasHeight
+            );
+        } else {
+            const sourceHeight = imageWidth / canvasRatio;
+            const sourceY = (imageHeight - sourceHeight) / 2;
+            this.game.ctx.drawImage(
+                image,
+                0, sourceY, imageWidth, sourceHeight,
+                0, 0, canvasWidth, canvasHeight
+            );
+        }
+    }
+
+    private getButton(commandName: string): Button {
+        switch (commandName) {
+            case "settings": return this.settingsButton;
+            case "credentials": return this.credentialsButton;
+            case "sound": return this.soundButton;
+            default: return this.startButton;
+        }
+    }
+
+    public handleMouseClickEvents(canvasMouseX: number, canvasMouseY: number): void {
+        if (this.game.isStartingScreenShown && this.startButton.containsPoint(this.game.ctx, canvasMouseX, canvasMouseY)) {
             this.game.isStartingScreenShown = false;
             this.game.beginGame();
         }
     }
 
-    handleMouseMoveEvents(canvasMouseX: number, canvasMouseY: number) {
-        var menuMouseX = canvasMouseX;
-        var menuMouseY = canvasMouseY;
+    public handleMouseMoveEvents(canvasMouseX: number, canvasMouseY: number): void {
+        let newHoveredCommand: string | null = null;
 
-        // if (this.currentMenuScreen === "main") {
-            if (this.isMouseOverStartCommand(menuMouseX, menuMouseY)) {
-                this.isStartingScreenHighlightingOn = true;
-                this.game.ctx.strokeStyle = "black";
-                this.game.ctx.lineWidth = 2;
-                this.game.ctx.strokeRect(
-                    this.getCommandLeftX(this.startCommandWidth) - 2,
-                    this.getCommandUpperY(this.startCommandPositionY, this.startCommandHeight),
-                    this.startCommandWidth,
-                    this.startCommandHeight
-                );
-            } 
-            else if (this.isMouseOverSettingsCommand(menuMouseX, menuMouseY)) {
-                this.isStartingScreenHighlightingOn = true;
-                this.game.ctx.strokeStyle = "black";
-                this.game.ctx.lineWidth = 2;
-                this.game.ctx.strokeRect(
-                    this.getCommandLeftX(this.settingsCommandWidth) - 2,
-                    this.getCommandUpperY(this.settingsCommandPositionY, this.settingsCommandHeight),
-                    this.settingsCommandWidth,
-                    this.settingsCommandHeight
-                );
-            } 
-            else if (this.isMouseOverCredentialsCommand(menuMouseX, menuMouseY)) {
-                this.isStartingScreenHighlightingOn = true;
-                this.game.ctx.strokeStyle = "black";
-                this.game.ctx.lineWidth = 2;
-                this.game.ctx.strokeRect(
-                    this.getCommandLeftX(this.credentialsCommandWidth) - 2,
-                    this.getCommandUpperY(this.credentialsCommandPositionY, this.credentialsCommandHeight),
-                    this.credentialsCommandWidth,
-                    this.credentialsCommandHeight
-                );
-            }
-            else if (this.isMouseOverSoundOnCommand(menuMouseX, menuMouseY)) {
-                this.isStartingScreenHighlightingOn = true;
-                this.game.ctx.strokeStyle = "black";
-                this.game.ctx.lineWidth = 2;
-                this.game.ctx.strokeRect(
-                    this.getCommandLeftX(this.soundOnCommandWidth) - 2,
-                    this.getCommandUpperY(this.soundOnCommandPositionY, this.soundOnCommandHeight),
-                    this.soundOnCommandWidth,
-                    this.soundOnCommandHeight
-                );
-            }
-            else {
-                if (this.isStartingScreenHighlightingOn) {
-                    // this.game.renderScene();
-                    this.showScreen();
+        if (this.startButton.containsPoint(this.game.ctx, canvasMouseX, canvasMouseY)) {
+            newHoveredCommand = "start";
+        } else if (this.settingsButton.containsPoint(this.game.ctx, canvasMouseX, canvasMouseY)) {
+            newHoveredCommand = "settings";
+        } else if (this.credentialsButton.containsPoint(this.game.ctx, canvasMouseX, canvasMouseY)) {
+            newHoveredCommand = "credentials";
+        } else if (this.soundButton.containsPoint(this.game.ctx, canvasMouseX, canvasMouseY)) {
+            newHoveredCommand = "sound";
+        }
 
-                    this.isStartingScreenHighlightingOn = false;
-                }
-            }
-        // }
-    }
-    
-    private isMouseOverStartCommand(mouseX: number, mouseY: number): boolean {
-        return this.isMouseOverCommand(
-            mouseX,
-            mouseY,
-            this.startCommandPositionY,
-            this.startCommandWidth,
-            this.startCommandHeight
-        );
+        if (newHoveredCommand !== this.hoveredCommand) {
+            this.hoveredCommand = newHoveredCommand;
+            this.showScreen();
+        }
     }
 
-    isMouseOverSettingsCommand(mouseX: number, mouseY: number) {
-        return this.isMouseOverCommand(
-            mouseX,
-            mouseY,
-            this.settingsCommandPositionY,
-            this.settingsCommandWidth,
-            this.settingsCommandHeight
-        );
+    public isMouseOverSettingsCommand(mouseX: number, mouseY: number): boolean {
+        return this.settingsButton.containsPoint(this.game.ctx, mouseX, mouseY);
     }
 
-    isMouseOverCredentialsCommand(mouseX: number, mouseY: number) {
-        return this.isMouseOverCommand(
-            mouseX,
-            mouseY,
-            this.credentialsCommandPositionY,
-            this.credentialsCommandWidth,
-            this.credentialsCommandHeight
-        );
+    public isMouseOverCredentialsCommand(mouseX: number, mouseY: number): boolean {
+        return this.credentialsButton.containsPoint(this.game.ctx, mouseX, mouseY);
     }
 
-    isMouseOverSoundOnCommand(mouseX: number, mouseY: number) {
-        return this.isMouseOverCommand(
-            mouseX,
-            mouseY,
-            this.soundOnCommandPositionY,
-            this.soundOnCommandWidth,
-            this.soundOnCommandHeight
-        );
-    }
-
-    isMouseOverCommand(
-        mouseX: number,
-        mouseY: number,
-        commandPositionY: number,
-        commandWidth: number,
-        commandHeight: number
-    ) {
-        return (
-            mouseX > this.getCommandLeftX(commandWidth) && 
-            mouseX < this.getCommandRightX(commandWidth) &&
-            mouseY > this.getCommandUpperY(commandPositionY, commandHeight) &&
-            mouseY < this.getCommandLowerY(commandPositionY)
-        );
-    }
-
-    getCommandLeftX(commandWidth: number) {
-        return this.game.canvas.width / 2 - commandWidth / 2;
-    }
-
-    getCommandRightX(commandWidth: number) {
-        return this.game.canvas.width / 2 + commandWidth / 2;
-    }
-
-    getCommandUpperY(commandY: number, commandHeight: number) {
-        return commandY - commandHeight;
-    }
-
-    getCommandLowerY(commandY: number) {
-        return commandY;
+    public isMouseOverSoundOnCommand(mouseX: number, mouseY: number): boolean {
+        return this.soundButton.containsPoint(this.game.ctx, mouseX, mouseY);
     }
 }

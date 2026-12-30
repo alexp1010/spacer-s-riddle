@@ -14,11 +14,12 @@ export class Game {
     public menuIcon: HTMLImageElement;
     public menuImage: HTMLImageElement;
     public thoughtCloud: HTMLImageElement;
+    public startingScreenImage: HTMLImageElement;
+    public scene2Image: HTMLImageElement;
     public gameZone: DOMRect;
     public isMenuShown: boolean;
     public menu: MainMenu;
     private resourcesLoader: ResourcesLoader;
-    public startingScreenImage: HTMLImageElement;
     public startingScreen: StartingScreen;
     public isStartingScreenShown: boolean;
 
@@ -37,7 +38,7 @@ export class Game {
 
         this.canvas = this.document.getElementById("background") as HTMLCanvasElement;
         this.ctx = this.canvas.getContext("2d");
-        this.canvas.width = 819;
+        this.canvas.width = 1092;
         this.canvas.height = 614;
         this.canvasWidth = this.canvas.width;
         this.canvasHeight = this.canvas.height;
@@ -55,17 +56,20 @@ export class Game {
     }
 
     public loadGame(): void {
-        console.log("Load game");
         this.startingScreen.showScreen();
         this.handleEvents();
     }
 
     public beginGame(): void {
-        this.scenesManager.setCurrentScene(Scenes.scene1);
+        this.scenesManager.setCurrentScene(this.scenesManager.getInitialSceneName());
         this.scenesManager.showCurrentScene();
         this.isGameActive = true;
 
         this.gameSound.setMusic();
+    }
+
+    public startNewGame(): void {
+        this.scenesManager.setCurrentScene(Scenes.scene1);
     }
 
     private handleEvents(): void {
@@ -77,16 +81,18 @@ export class Game {
         this.canvas.addEventListener("click", this.handleMouseClick.bind(this));
     }
 
-    private handleMouseClick(this: Game, e: any): void {
+    private handleMouseClick(this: Game, e: MouseEvent): void {
         if (!this.gameSound.isInitialized) {
             this.gameSound.isInitialized = true;
             this.gameSound.playBackgroundMusic();
         }
 
-        var mouseX = parseInt(e.clientX);
-        var mouseY = parseInt(e.clientY);
-        var canvasMouseX = mouseX - this.gameZone.left;
-        var canvasMouseY = mouseY - this.gameZone.top;
+        const rect = this.canvas.getBoundingClientRect();
+        const scaleX = this.canvas.width / rect.width;
+        const scaleY = this.canvas.height / rect.height;
+
+        const canvasMouseX = (e.clientX - rect.left) * scaleX;
+        const canvasMouseY = (e.clientY - rect.top) * scaleY;
 
         if (this.isStartingScreenShown) {
             this.startingScreen.handleMouseClickEvents(canvasMouseX, canvasMouseY);
@@ -97,7 +103,7 @@ export class Game {
             if (!this.isMenuShown && this.isMouseInsideMenuIcon(canvasMouseX, canvasMouseY)) {
                 this.isGameActive = false;
                 this.isMenuShown = true;
-                this.menu.showMenu(mouseX, mouseY);
+                this.menu.showMenu(canvasMouseX, canvasMouseY);
             }
         }
         else if (this.isMenuShown) {
@@ -109,11 +115,13 @@ export class Game {
         this.canvas.addEventListener("mousemove", this.handleMouseMove.bind(this));
     }
 
-    private handleMouseMove(e: any): void {
-        var mouseX = parseInt(e.clientX);
-        var mouseY = parseInt(e.clientY);
-        var canvasMouseX = mouseX - this.gameZone.left;
-        var canvasMouseY = mouseY - this.gameZone.top;
+    private handleMouseMove(e: MouseEvent): void {
+        const rect = this.canvas.getBoundingClientRect();
+        const scaleX = this.canvas.width / rect.width;
+        const scaleY = this.canvas.height / rect.height;
+
+        const canvasMouseX = (e.clientX - rect.left) * scaleX;
+        const canvasMouseY = (e.clientY - rect.top) * scaleY;
         
         if (this.isStartingScreenShown) {
             this.startingScreen.handleMouseMoveEvents(canvasMouseX, canvasMouseY);
@@ -149,5 +157,10 @@ export class Game {
 
     public returnToGame(): void {
         this.isGameActive = true;
+    }
+
+    public showScene(sceneName: string): void {
+        this.scenesManager.setCurrentScene(sceneName);
+        this.scenesManager.showCurrentScene();
     }
 }

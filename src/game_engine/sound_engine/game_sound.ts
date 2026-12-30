@@ -1,4 +1,5 @@
 import { Sound } from "./sound";
+import { SettingsStorage } from "../settings/settings_storage";
 
 
 export class GameSound {
@@ -6,7 +7,8 @@ export class GameSound {
     public isInitialized: boolean = false;
     private startingScreenMusic = "./sound/superspacy-atmosphere-106826.mp3";
     private gameBackgroundMusic = "./sound/ambient-space-ship-s-music.mp3";
-    
+    private settingsStorage = new SettingsStorage();
+
     constructor() { }
 
     public loadBackgroundMusic(musicFileName: string, document: Document): void {
@@ -30,8 +32,12 @@ export class GameSound {
     }
 
     public playBackgroundMusic(): void {
-        console.log("this.gameMusic: " + this.gameMusic);
         this.gameMusic.play();
+
+        const settings = this.settingsStorage.loadSettings();
+        if (settings) {
+            this.gameMusic.setVolume(settings.volume);
+        }
     }
 
     public getVolumeInPercentage() {
@@ -40,9 +46,15 @@ export class GameSound {
 
     public lesserVolume(): void {
         this.gameMusic.lesserVolume();
+        this.saveVolumeSetting();
     }
 
     public growVolume(): void {
         this.gameMusic.growVolume();
+        this.saveVolumeSetting();
+    }
+
+    private saveVolumeSetting(): void {
+        this.settingsStorage.saveSettings({ volume: this.gameMusic.getVolume() });
     }
 }
